@@ -145,7 +145,7 @@ Asked of the owner on 2026-11-30, before implementation started.
 
 | # | Question | Prediction | Measured |
 | --- | --- | --- | --- |
-| P1 | AC8: how long does the green CI job take, in seconds? | Under 30 s. | 21 s, on the first green run (run 46378548651, commit `cd0d02d`). |
+| P1 | AC8: how long does the green CI job take, in seconds? | Under 30 s. | 21 s, on the first green run of the repository as first published. In this repository: 15 s on the head commit of the lot (run 46490359460, commit `2c4685c`). |
 | P2 | Before the uv-managed-only setting exists, with conda `base` active: what does `uv python find 3.13` return on the workstation? Conda's interpreter, a uv-managed one, or an error? | None. The owner asked for the command to be run instead. | Conda's interpreter: `~/miniconda3/bin/python3`, exit code 0. With `--managed-python` added, the same command fails: uv had no managed 3.13. |
 
 ## Measurement
@@ -194,7 +194,18 @@ Measured on 2026-11-30 with cargo 1.100.1, in a scratch directory outside the re
    **No separate answer:** AC7 was approved with this spec on 2026-11-30.
 3. **After the merge, protect `main`?** Require a pull request and the `rust` check. It is a
    repository setting, not a file: the agent applies it only on the owner's explicit go.
-   **Open.**
+   **Answered on 2026-11-30, after the merge:** yes. Applied by the agent on the owner's go, as
+   a branch protection rule:
+   - a pull request is required, with no approving review: pull requests are opened from the
+     owner's account, and GitHub does not let an author approve his own pull request;
+   - the `rust` check must have passed, reported by GitHub Actions, on a branch that is up to
+     date with `main`;
+   - administrators are included, so the rule binds the owner's account, which the agent uses;
+   - force pushes to `main` and its deletion are refused.
+
+   The question named the pull request and the check. The agent added three settings: the
+   up-to-date branch, GitHub Actions as the only source of the check, and administrators
+   included. The owner keeps or drops them in the repository settings, under "Branches".
 
 ## Changes after approval
 
@@ -207,3 +218,10 @@ Made by the agent during implementation, for the owner to accept or reject in re
   install` does not print the compiler version, and AC4 reads it in the CI log.
 - **Measurement.** The two points listed as not verified are now verified.
 - **Predictions.** The measured values are filled in.
+
+## After the merge
+
+The repository was recreated on 2026-11-30, on the owner's decision, with rewritten commit
+metadata. The files, the commit messages and the dates are unchanged. The commits and the CI runs
+of the first repository no longer exist: the acceptance criteria were measured again in this
+repository, and the results are in the description of pull request #1.
