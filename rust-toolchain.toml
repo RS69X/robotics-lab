@@ -1,0 +1,9 @@
+# One compiler for the workstation and for CI. The checks deny warnings, and a
+# new Rust release can add some: a failing check must mean that the change is
+# wrong, not that the compiler moved. Upgrade on purpose, in a pull request.
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+# rust-src and rust-analyzer are for the editor: the `rust-analyzer` command is
+# a rustup proxy, so inside this repository it resolves to this toolchain.
+components = ["rustfmt", "clippy", "rust-src", "rust-analyzer"]

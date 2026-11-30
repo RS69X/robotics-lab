@@ -1,0 +1,10 @@
+# Build outputs
+target/
+.venv/
+__pycache__/
+
+# Secrets
+.env
+
+# Local agent settings
+.claude/settings.local.json

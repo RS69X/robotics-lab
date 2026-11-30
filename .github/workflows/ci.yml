@@ -1,0 +1,32 @@
+# The safety net: every push runs the three checks of CLAUDE.md, and no other.
+# The three cargo lines must stay identical to the "Checks" block of CLAUDE.md.
+name: CI
+
+on: push
+
+# The job only reads the repository.
+permissions:
+  contents: read
+
+jobs:
+  # The job name is an interface: a required status check on main would name it.
+  rust:
+    # A fixed image: a runner upgrade must be a change in this file, not a surprise.
+    runs-on: ubuntu-24.04
+    # A stuck job stops here instead of running for the default six hours.
+    timeout-minutes: 10
+    steps:
+      # Pinned by commit: a tag can be moved to other code, a commit cannot.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Without argument, rustup installs the toolchain named in rust-toolchain.toml.
+      # The version is printed so that it can be compared with the workstation's.
+      - run: |
+          rustup toolchain install
+          rustc --version
+      - run: cargo fmt --all --check
+      # `!cancelled()`: run even when an earlier step failed, so that one push
+      # reports every failing check.
+      - if: ${{ !cancelled() }}
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - if: ${{ !cancelled() }}
+        run: cargo test --workspace
