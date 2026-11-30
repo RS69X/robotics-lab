@@ -9,7 +9,9 @@ permissions:
   contents: read
 
 jobs:
-  # The job name is an interface: a required status check on main would name it.
+  # The job name is an interface: the protection of main requires a check named
+  # `rust`, reported by GitHub Actions. Rename the job and the protection together,
+  # or no pull request can be merged.
   rust:
     # A fixed image: a runner upgrade must be a change in this file, not a surprise.
     runs-on: ubuntu-24.04

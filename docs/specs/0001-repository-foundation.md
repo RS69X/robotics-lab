@@ -194,7 +194,18 @@ Measured on 2026-11-30 with cargo 1.100.1, in a scratch directory outside the re
    **No separate answer:** AC7 was approved with this spec on 2026-11-30.
 3. **After the merge, protect `main`?** Require a pull request and the `rust` check. It is a
    repository setting, not a file: the agent applies it only on the owner's explicit go.
-   **Open.**
+   **Answered on 2026-11-30, after the merge:** yes. Applied by the agent on the owner's go, as
+   a branch protection rule:
+   - a pull request is required, with no approving review: pull requests are opened from the
+     owner's account, and GitHub does not let an author approve his own pull request;
+   - the `rust` check must have passed, reported by GitHub Actions, on a branch that is up to
+     date with `main`;
+   - administrators are included, so the rule binds the owner's account, which the agent uses;
+   - force pushes to `main` and its deletion are refused.
+
+   The question named the pull request and the check. The agent added three settings: the
+   up-to-date branch, GitHub Actions as the only source of the check, and administrators
+   included. The owner keeps or drops them in the repository settings, under "Branches".
 
 ## Changes after approval
 
