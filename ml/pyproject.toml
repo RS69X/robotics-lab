@@ -1,0 +1,16 @@
+[project]
+name = "robotics-lab-ml"
+version = "0.0.0"
+description = "Training and evaluation code of robotics-lab"
+license = "MIT OR Apache-2.0"
+# One Python minor version everywhere. 3.13 is the highest one accepted by
+# every library the roadmap names (read on PyPI on 2026-11-30).
+requires-python = "==3.13.*"
+dependencies = []
+
+[tool.uv]
+# No source file yet: there is nothing to build or to install as a package.
+package = false
+# Only interpreters installed by uv. A conda "base" environment may be active
+# in the shell, and the project environment must never be built on its Python.
+python-preference = "only-managed"
