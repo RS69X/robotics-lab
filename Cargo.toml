@@ -1,0 +1,18 @@
+[workspace]
+resolver = "3"
+# Host crates only. A crate created under crates/ or sim/ joins through the
+# globs, with no edit to this file.
+members = ["crates/*", "sim/*"]
+# Firmware crates are no_std, target a microcontroller and carry their own
+# target configuration: each one is its own workspace.
+#
+# Caution: `cargo new firmware/<board>` adds the new crate to `members` above,
+# and an explicit member overrides `exclude`. Revert that edit.
+exclude = ["firmware"]
+
+# Inherited by a member crate with `<field>.workspace = true`.
+[workspace.package]
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/RS69X/robotics-lab"
+publish = false
