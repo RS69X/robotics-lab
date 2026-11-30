@@ -145,7 +145,7 @@ Asked of the owner on 2026-11-30, before implementation started.
 
 | # | Question | Prediction | Measured |
 | --- | --- | --- | --- |
-| P1 | AC8: how long does the green CI job take, in seconds? | Under 30 s. | 21 s, on the first green run (run 46378548651, commit `cd0d02d`). |
+| P1 | AC8: how long does the green CI job take, in seconds? | Under 30 s. | 21 s, on the first green run of the repository as first published. In this repository: 15 s on the head commit of the lot (run 46490359460, commit `2c4685c`). |
 | P2 | Before the uv-managed-only setting exists, with conda `base` active: what does `uv python find 3.13` return on the workstation? Conda's interpreter, a uv-managed one, or an error? | None. The owner asked for the command to be run instead. | Conda's interpreter: `~/miniconda3/bin/python3`, exit code 0. With `--managed-python` added, the same command fails: uv had no managed 3.13. |
 
 ## Measurement
@@ -218,3 +218,10 @@ Made by the agent during implementation, for the owner to accept or reject in re
   install` does not print the compiler version, and AC4 reads it in the CI log.
 - **Measurement.** The two points listed as not verified are now verified.
 - **Predictions.** The measured values are filled in.
+
+## After the merge
+
+The repository was recreated on 2026-11-30, on the owner's decision, with rewritten commit
+metadata. The files, the commit messages and the dates are unchanged. The commits and the CI runs
+of the first repository no longer exist: the acceptance criteria were measured again in this
+repository, and the results are in the description of pull request #1.
