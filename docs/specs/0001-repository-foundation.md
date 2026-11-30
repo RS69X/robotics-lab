@@ -73,8 +73,8 @@ no CI job in this lot.
 - **Job:** one, named `rust`. The name is an interface: a required status check on `main` would
   refer to it.
 - **Steps:** checkout; `rustup toolchain install`, which installs the toolchain named in
-  `rust-toolchain.toml`; then the three checks. A check runs even when an earlier one failed, so
-  one push reports every failing check.
+  `rust-toolchain.toml`, then `rustc --version`; then the three checks. A check runs even when an
+  earlier one failed, so one push reports every failing check.
 - **Rights:** `permissions: contents: read`. No secret. No third-party action.
 - **Cost:** none. Standard GitHub-hosted runners are free for public repositories. This is
   GitHub's documented policy, not a measurement.
@@ -125,7 +125,7 @@ Measured on a fresh clone of the task branch, on the workstation, unless stated 
 | --- | --- | --- | --- |
 | AC1 | The layout of `CLAUDE.md` exists in a clone. | List `crates/ sim/ firmware/ ml/ hardware/ docs/specs/ docs/decisions/` after `git clone`. | 7 of 7 present. |
 | AC2 | The three checks pass, and the test run is not empty. | Run the three commands. | Three exit codes 0. `cargo test` reports at least 1 test run and 0 failed. |
-| AC3 | A crate under `crates/` or `sim/` joins the workspace without editing the root manifest. A crate under `firmware/` stays outside. | `cargo metadata --no-deps` before and after adding throwaway crates: `cargo new --lib crates/tmp`, `cargo new --lib sim/tmp`, and a hand-written crate in `firmware/tmp`. Nothing committed. | Members: 1 (`smoke`), then 3. `git diff --quiet Cargo.toml` succeeds. Inside `firmware/tmp`, `workspace_root` is `firmware/tmp`. |
+| AC3 | A crate under `crates/` or `sim/` joins the workspace without editing the root manifest. A crate under `firmware/` stays outside. | `cargo metadata --no-deps` before and after adding throwaway crates: `cargo new --lib crates/tmp-a`, `cargo new --lib sim/tmp-b`, and a hand-written crate in `firmware/tmp-c`. Nothing committed. | Members: 1 (`smoke`), then 3. `git diff --quiet Cargo.toml` succeeds. Inside `firmware/tmp-c`, `workspace_root` is `firmware/tmp-c`. |
 | AC4 | CI compiles with the compiler of the workstation. | `rustc --version` in the repository and in the CI log. | Identical strings, version 1.100.1. |
 | AC5 | The uv project gives Python 3.13 from a uv-managed interpreter, with conda `base` active in the shell. | From `ml/`: `uv sync --locked`, then `uv run python` printing `sys.version_info` and `sys.base_prefix`; `uv python dir`. | Exit 0. Version 3.13.x. `sys.base_prefix` is inside the directory printed by `uv python dir`. |
 | AC6 | A push runs the same three checks in CI, and they pass. | Push the task branch; `gh run view`. Compare the `run:` lines of `ci.yml` with the Checks block of `CLAUDE.md`. | Job `rust` concludes `success` on the head commit of the pull request. The three command lines are identical, and `ci.yml` runs no other cargo command. `permissions` is `contents: read`; `actions/checkout` is pinned by a 40-character SHA. |
@@ -145,7 +145,7 @@ Asked of the owner on 2026-11-30, before implementation started.
 
 | # | Question | Prediction | Measured |
 | --- | --- | --- | --- |
-| P1 | AC8: how long does the green CI job take, in seconds? | Under 30 s. | |
+| P1 | AC8: how long does the green CI job take, in seconds? | Under 30 s. | 21 s, on the first green run (run 46378548651, commit `cd0d02d`). |
 | P2 | Before the uv-managed-only setting exists, with conda `base` active: what does `uv python find 3.13` return on the workstation? Conda's interpreter, a uv-managed one, or an error? | None. The owner asked for the command to be run instead. | Conda's interpreter: `~/miniconda3/bin/python3`, exit code 0. With `--managed-python` added, the same command fails: uv had no managed 3.13. |
 
 ## Measurement
@@ -153,12 +153,10 @@ Asked of the owner on 2026-11-30, before implementation started.
 - The agent measures each criterion with the command given. The command and its output go in the
   pull request description, and the owner reruns any of them.
 - P2 is measured before the uv setting is written, with a read-only command.
-- Not verified before the first CI run: the rustup version on the `ubuntu-24.04` runner.
-  `rustup toolchain install` without argument needs rustup 1.28 or later; the workstation has
-  1.29.3.
-- Not verified yet: the exact key of the uv-managed-only setting in `pyproject.toml`. The CLI flag
-  `--managed-python` exists in uv 0.11.3. The key is checked against the uv documentation during
-  implementation.
+- Verified by the first CI run: `rustup toolchain install` without argument works on the
+  `ubuntu-24.04` runner. It needs rustup 1.28 or later; the workstation has 1.29.3.
+- Verified against the settings schema of uv 0.11.3, then by AC5: the uv-managed-only setting is
+  `python-preference = "only-managed"` under `[tool.uv]`.
 
 ## Kernels to review
 
@@ -197,3 +195,15 @@ Measured on 2026-11-30 with cargo 1.100.1, in a scratch directory outside the re
 3. **After the merge, protect `main`?** Require a pull request and the `rust` check. It is a
    repository setting, not a file: the agent applies it only on the owner's explicit go.
    **Open.**
+
+## Changes after approval
+
+Made by the agent during implementation, for the owner to accept or reject in review.
+
+- **AC3, measurement.** Both throwaway host crates were named `tmp`. Cargo refuses two packages
+  with the same name in one workspace, so the measurement could not run as written. They are now
+  `tmp-a`, `tmp-b` and `tmp-c`. The statement and the threshold are unchanged.
+- **CI workflow, steps.** The toolchain step also runs `rustc --version`: `rustup toolchain
+  install` does not print the compiler version, and AC4 reads it in the CI log.
+- **Measurement.** The two points listed as not verified are now verified.
+- **Predictions.** The measured values are filled in.
