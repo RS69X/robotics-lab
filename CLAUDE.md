@@ -105,4 +105,7 @@ cargo test --workspace
 
 - Never commit to `main`. One branch and one pull request per task. He reviews and merges.
 - Small commits with an imperative subject line. The pull request links its spec.
+- Commits are attributed to him alone. Never add an AI attribution: no `Co-Authored-By`
+  trailer in a commit message, no "Generated with" line in a pull request, an issue or a
+  comment.
 - Never commit secrets, datasets or build outputs.
