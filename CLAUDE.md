@@ -80,6 +80,10 @@ firmware/   embedded crates, one per board, outside the root Cargo workspace
 ml/         Python project managed by uv: training and evaluation
 hardware/   KiCad projects, CAD files, bills of materials
 docs/       specs/ (one per task) and decisions/ (one per architecture decision)
+parcours/   the learning path: themes, notions, projects, sub-projects and their sheets
+app/        the dashboard generated from parcours/
+projets/    one folder per project of the learning path, for the owner's deliverables
+commun/     code shared between projects of the learning path
 ```
 
 - The root Cargo workspace holds host crates only: `crates/*` and `sim/*`. Firmware
@@ -100,6 +104,20 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 ```
+
+## Learning path and dashboard
+
+- `parcours/parcours.txt` is the single source of the path. Never edit `site/`: it is built.
+- Content under `parcours/` and `projets/` is in French. Deliverables under `projets/` are the
+  owner's work: review them, do not write them for him.
+- Build and check, from the repository root. These two lines are not in CI yet.
+
+```
+uv run app/build.py parcours/parcours.txt site site
+node --check app/app.js
+```
+
+- Specification 0002 lists what this import left undecided. Do not settle those points yourself.
 
 ## Git
 

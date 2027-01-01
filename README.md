@@ -37,11 +37,28 @@ firmware/   embedded crates, one per board, outside the root Cargo workspace
 ml/         Python project managed by uv: training and evaluation
 hardware/   KiCad projects, CAD files, bills of materials
 docs/       specs/ (one per task) and decisions/ (one per architecture decision)
+parcours/   the learning path: themes, notions, projects, sub-projects and their sheets
+app/        the dashboard generated from parcours/
+projets/    one folder per project of the learning path, for the owner's deliverables
+commun/     code shared between projects of the learning path
 ```
 
 The root Cargo workspace holds the host crates: `crates/*` and `sim/*`. A firmware crate
 targets a microcontroller and carries its own target configuration, so each one is its own
 workspace.
+
+## Learning path and dashboard
+
+`parcours/` holds a learning path in French: 10 themes, 326 notions, 18 projects and 9 final
+objects, each project cut into sub-projects by theme. `app/` turns it into a dashboard, a graph
+of the projects with a sheet for each theme, project and sub-project.
+
+```
+uv run app/build.py parcours/parcours.txt site site
+```
+
+Then open `site/index.html` in a browser. How this path relates to the roadmap above is an open
+decision, listed in [specification 0002](docs/specs/0002-learning-path-and-dashboard-import.md).
 
 ## Working method
 
