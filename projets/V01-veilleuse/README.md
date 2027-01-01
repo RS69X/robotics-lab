@@ -3,7 +3,7 @@
 Dossier des livrables du premier projet du parcours. La fiche du projet et celles de ses
 sous-projets sont dans `parcours/fiches/V1.txt` et s'affichent dans le tableau de bord.
 
-Les chemins ci-dessous sont ceux que le tableau de bord ira lire (spécification 0003).
+Les chemins ci-dessous sont ceux que le tableau de bord ira lire (spécification 0001).
 
 | Nature | Livrable | Sous-projet | Chemin |
 | --- | --- | --- | --- |
