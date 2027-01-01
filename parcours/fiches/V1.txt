@@ -1,0 +1,122 @@
+# Fiches rédigées du projet V1, La veilleuse. Lu par build.py.
+# « = PROJET » ouvre la fiche du projet, « = SOUS nom » celle d'un sous-projet. « ## » ouvre une section.
+# Dans le texte : **gras**, [[nom d'un sous-projet, d'un projet ou code d'une notion]], [texte](adresse), « - » liste, « 1. » étapes, « [ ] » cases, « > » encadré, « ### » intertitre.
+= PROJET
+## L'objet
+Une veilleuse : une LED qui s'allume quand la pièce s'assombrit et s'éteint quand le jour revient. Elle tient sur une plaque d'essai posée sur un socle en carton, branchée à un chargeur USB. Rien n'est soudé, rien n'est imprimé, et tout se démonte pour le projet suivant.
+
+L'objet est banal, et c'est voulu. Il n'y a aucun doute sur ce qu'il doit faire, ce qui laisse toute l'attention à la manière de le faire : écrire ce que l'on attend avant de construire, calculer avant de brancher, mesurer après.
+## Pourquoi commencer par là
+Le projet fait vivre en petit le cycle complet d'un robot : un besoin, des exigences, un schéma, une simulation, un circuit, un programme, des mesures, une recette. Chaque thématique y a sa première fois, à une échelle où une erreur coûte une LED.
+
+La difficulté n'est pas où on l'attend. Allumer une LED prend dix minutes. Le travail est ailleurs : la LED qui clignote quand la lumière hésite autour du seuil, la veilleuse qui éclaire son propre capteur et s'éteint aussitôt, le seuil réglé un soir qui ne vaut plus le lendemain, le programme qui doit repartir seul après une coupure de courant.
+
+Ce sont déjà les problèmes de tout robot : une mesure bruitée, une action qui revient fausser la mesure, un réglage qu'il faut justifier, un objet qui doit fonctionner sans celui qui l'a construit.
+## À la fin du projet, on sait
+- écrire un besoin et des exigences que l'on peut vérifier par une mesure ;
+- lire le brochage d'une carte et calculer une résistance avant de câbler ;
+- monter un circuit sur plaque d'essai et le contrôler au multimètre ;
+- lire un capteur analogique, filtrer sa mesure et l'étalonner ;
+- écrire un programme embarqué qui ne bloque jamais et dont les états sont explicites ;
+- décider sur un seuil à hystérésis, et tirer ce seuil de mesures enregistrées ;
+- mener une recette : mesurer chaque exigence, puis laisser l'objet tourner une journée.
+## Déroulé conseillé
+Les dix sous-projets ne se font pas dans l'ordre des thématiques. L'ordre qui suit va de ce qui se fait sans matériel à ce qui demande l'objet terminé.
+
+1. **Cadrer, sans matériel.** [[Le besoin et trois exigences]] fixe ce que l'on attend et la façon de le vérifier. [[Le circuit simulé]] fait tourner une première version dans un simulateur. Ces deux sous-projets se font avant l'arrivée du kit.
+2. **Câbler.** [[La LED et le bouton]] donne le calcul et le schéma, [[La plaque d'essai]] le montage et son contrôle, [[Le socle en carton]] un support qui ne bascule pas.
+3. **Programmer.** [[Le premier firmware]] pose la structure du programme, [[La lumière graduée]] règle la luminosité, [[Le capteur de lumière]] fournit la mesure.
+4. **Régler et livrer.** [[Le seuil tiré des mesures]] remplace le seuil deviné par un seuil mesuré. [[La première recette]] vérifie chaque exigence et clôt le projet.
+
+Compter un week-end pour les étapes 1 et 2, un autre pour l'étape 3. L'étape 4 occupe peu de temps de travail mais s'étale sur plusieurs jours : il faut enregistrer une journée, puis laisser tourner l'objet.
+## Livrables
+À la fin du projet, il reste un objet et un dossier. Chaque livrable vient d'un sous-projet, et la plupart tiennent en une demi-page. Un dépôt versionné les réunit : documents et schémas d'un côté, programmes et données de l'autre.
+
+### Documents
+- **La page de cadrage.** Le besoin, trois exigences, l'essai de sortie, la durée allouée. [[Le besoin et trois exigences]]
+- **La note de calcul.** La résistance série et le courant attendu dans la LED. [[La LED et le bouton]]
+- **Le relevé de contrôle du montage.** Continuité, tensions et courant mesurés au multimètre, comparés au calcul. [[La plaque d'essai]]
+- **La table d'étalonnage du capteur.** Les valeurs lues dans le clair et dans le sombre. [[Le capteur de lumière]]
+- **La note sur le seuil.** Le seuil deviné, le seuil tiré des mesures, et ce que chacun donne sur une seconde journée. [[Le seuil tiré des mesures]]
+- **Le procès-verbal de recette.** Chaque exigence, sa mesure, tenue ou non, puis ce qui cloche et ce qui gêne après 24 h. [[La première recette]]
+
+### Schémas
+- **Le schéma de blocs.** Les sous-ensembles de la veilleuse et ce qui circule entre eux. [[Le besoin et trois exigences]]
+- **Le schéma électrique.** Le circuit, avec le brochage de la carte. [[La LED et le bouton]]
+- **La chaîne de mesure.** De la lumière de la pièce au nombre lu par le programme. [[Le capteur de lumière]]
+- **Le diagramme d'états.** Les états du programme et ce qui fait passer de l'un à l'autre. [[Le premier firmware]]
+
+### Programmes
+- **Le montage simulé.** Le circuit et son programme dans le simulateur, avec les deux seuils de l'hystérésis. [[Le circuit simulé]]
+- **Le firmware.** Le programme en MicroPython, versionné, ses réglages dans un fichier à part, la gradation de la LED comprise. [[Le premier firmware]] [[La lumière graduée]]
+- **Le script d'analyse.** Celui qui tire le seuil des mesures enregistrées. [[Le seuil tiré des mesures]]
+
+### Données
+- **Deux journées de mesures de lumière.** L'une sert à régler le seuil, l'autre à le vérifier. [[Le seuil tiré des mesures]]
+- **Le décompte des changements d'état sur 24 h.** La preuve du deuxième essai de sortie. [[La première recette]]
+
+### Objets
+- **Le circuit sur plaque d'essai.** Monté, contrôlé, démontable. [[La plaque d'essai]]
+- **Le socle en carton.** Il porte la plaque sans basculer. [[Le socle en carton]]
+- **La veilleuse.** L'ensemble, qui fonctionne seul sur un chargeur USB. [[La première recette]]
+## Matériel et outils
+- **Carte et composants.** Une carte ESP32-S3, une plaque d'essai, des fils de liaison, une LED, quelques résistances, une photorésistance, un bouton-poussoir. Le kit de départ Freenove pour ESP32-S3, retenu pour le parcours, doit les réunir : le vérifier à l'ouverture.
+- **Mesure.** Un multimètre, pour les tensions, les courants et la continuité.
+- **Alimentation.** Le câble USB de la carte et un chargeur USB, pour l'essai sans ordinateur.
+- **Socle.** Du carton, une règle, un cutter, de la colle.
+- **Logiciel.** Un ordinateur, MicroPython installé sur la carte, un éditeur qui sait lui parler, un simulateur en ligne de carte et de circuit. Leur choix fait partie des sous-projets [[Le premier firmware]] et [[Le circuit simulé]].
+## Essais de sortie
+- **Courant de la LED à ±20 % du calcul.** On calcule le courant d'après la résistance choisie et la tension de la LED, puis on le mesure au multimètre, LED à pleine luminosité. Un écart plus grand signale une erreur de calcul, de composant ou de mesure, à expliquer avant de continuer.
+- **24 h sans basculement parasite.** La veilleuse tourne une journée entière à sa place. Le programme compte ses changements d'état : on en attend deux, un au soir et un au matin.
+- **Fonctionne sans ordinateur, sur un chargeur USB.** Débranchée de l'ordinateur et branchée sur un chargeur, la carte démarre seule et la veilleuse fonctionne. On coupe puis on remet le courant pour vérifier qu'elle repart sans intervention.
+## Sous-projets
+## Et après
+[[Le voyant]] reprend la carte, la plaque d'essai et le programme de la veilleuse. Il remplace la LED par un anneau de huit LED, ajoute un dialogue avec l'ordinateur et laisse un modèle de langage choisir l'animation.
+= SOUS Le besoin et trois exigences
+## Pourquoi commencer par là
+Avant d'acheter ou de câbler quoi que ce soit, on écrit ce que l'objet doit faire et comment on saura qu'il le fait. Sur une veilleuse, l'exercice paraît superflu : tout le monde sait ce qu'est une veilleuse. C'est ce qui le rend utile ici. Le sujet est simple, donc toute l'attention va à la forme, et l'on découvre vite que « s'allume quand il fait sombre » ne dit ni à quel point il fait sombre, ni en combien de temps, ni ce qui se passe entre chien et loup.
+
+Ce que l'on écrit ici sert jusqu'à la fin du projet. Les exigences décident des composants et du programme, et l'essai de sortie fixé maintenant est celui que rejouera [[La première recette]]. Un critère choisi après coup s'ajuste toujours au résultat obtenu.
+## Ce que l'on produit
+Une page, datée et rangée avec le projet. Elle contient cinq choses.
+
+- Le besoin, en une phrase.
+- Trois exigences, chacune avec sa valeur et sa méthode de vérification.
+- Un schéma de blocs de la veilleuse.
+- L'essai de sortie : ce qui, mesuré, fera dire que le projet est terminé.
+- La durée que l'on s'accorde et ce que l'on laisse volontairement de côté.
+
+Il faut une à deux heures, un papier ou un éditeur de texte, et aucun matériel.
+## Étapes
+1. **Décrire la situation avant l'objet.** Noter qui se servira de la veilleuse, où elle sera posée, à quels moments elle compte, et ce qui gêne aujourd'hui. Une chambre d'enfant, un couloir et une table de nuit ne demandent pas la même chose.
+2. **Écrire le besoin en une phrase, sans solution.** La phrase dit ce que la personne veut pouvoir faire, pas comment. « Retrouver son chemin la nuit sans allumer le plafonnier » est un besoin. « Une LED pilotée par une photorésistance » est déjà une solution. [[SYS1.1]]
+3. **Lister ce que l'objet doit faire, puis n'en garder que trois.** Écrire tout ce qui vient, puis choisir les trois exigences sans lesquelles le besoin n'est pas satisfait. Le reste va dans une liste « plus tard ».
+4. **Chiffrer chaque exigence.** Une exigence nomme ce qui est mesuré, la valeur attendue et les conditions. Si deux personnes peuvent être en désaccord sur le fait qu'elle est tenue, elle n'est pas finie. [[SYS2.1]]
+5. **Dire comment on la vérifiera.** Pour chacune, noter l'instrument, le geste et le seuil de réussite : un multimètre, un chronomètre, un compteur tenu par le programme. Une exigence que l'on ne sait pas vérifier avec ce que l'on a sous la main se reformule.
+6. **Dessiner le schéma de blocs.** Quatre ou cinq boîtes : la lumière de la pièce, le capteur, la carte, la LED, l'alimentation. Sur chaque flèche, écrire ce qui circule : de la lumière, une tension, un nombre, un courant. Le schéma doit montrer aussi la flèche gênante, celle qui va de la LED vers le capteur. [[SYS4.1]]
+7. **Fixer l'essai de sortie et borner le projet.** Rassembler les vérifications en une courte liste : c'est l'essai de sortie. Écrire à côté la durée allouée, deux à trois week-ends, et ce qui reste hors du projet. Quand le temps est écoulé, on fait la recette avec ce qui existe. [[SYS2.4]] [[SYS9.1]]
+## Une exigence bien écrite
+> **Trop vague.** « La veilleuse s'allume quand il fait sombre. » On ne sait pas ce que « sombre » veut dire, ni en combien de temps elle doit réagir.
+>
+> **Vérifiable.** « Quand on éteint la lampe de la pièce, la LED s'allume en moins de 2 s. Vérification : chronomètre, cinq essais réussis sur cinq. »
+
+Trois tournures couvrent presque tout à cette échelle. Ce que l'objet fait en réponse à un événement : « quand…, la veilleuse… ». Ce qu'il fait tant qu'un état dure : « tant que…, la veilleuse… ». Ce qu'il ne doit jamais faire : « la veilleuse ne… jamais… ».
+
+Les trois essais de sortie de la fiche du projet sont écrits de cette façon. Les exigences rédigées ici peuvent les reprendre, les durcir ou les compléter, mais pas les affaiblir.
+## C'est réussi quand
+[ ] le besoin tient en une phrase et ne nomme aucun composant ;
+[ ] chacune des trois exigences contient une valeur et une condition ;
+[ ] chaque exigence a sa méthode de vérification, faisable avec un multimètre, un chronomètre ou un compteur ;
+[ ] le schéma de blocs nomme ce qui circule sur chaque flèche ;
+[ ] l'essai de sortie et la durée sont écrits et datés, avant toute commande de matériel ;
+[ ] une personne qui n'a pas suivi le projet comprend la page sans explication.
+## Pièges
+- **La solution dans le besoin.** Dès que la phrase contient « LED », « capteur » ou « ESP32 », une étape a été sautée.
+- **L'adjectif à la place du nombre.** « Rapide », « discret », « fiable » ne se vérifient pas. Il faut chercher la mesure qui se cache derrière.
+- **Trop d'exigences.** Dix exigences sur une veilleuse, ce sont dix vérifications à la recette. Trois suffisent pour apprendre le geste.
+- **Le critère retouché.** Modifier une exigence en cours de route est permis, à condition de l'écrire et de dire pourquoi. La modifier en silence pour qu'elle passe ne l'est pas.
+- **La page parfaite.** Au-delà de deux heures, on repousse le moment de construire.
+## Notions travaillées
+## Pour aller plus loin
+- [NASA Systems Engineering Handbook, annexe C](https://www.nasa.gov/reference/appendix-c-how-to-write-a-good-requirement) : une liste de contrôle pour relire une exigence, en anglais.
+- [EARS, Easy Approach to Requirements Syntax](https://en.wikipedia.org/wiki/Easy_Approach_to_Requirements_Syntax) : des gabarits de phrase pour écrire une exigence, publiés en 2009 par Alistair Mavin et son équipe chez Rolls-Royce.

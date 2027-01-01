@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Graphe du parcours robotique</title>
+<meta name="claude:search" content="Graphe interactif plein écran d'un parcours d'apprentissage de la robotique. Chaque projet est un médaillon dont le pourtour est découpé en dix secteurs colorés, un par thématique ; les projets s'enchaînent de gauche à droite sur des arcs de niveau, jusqu'à six objets finaux. On zoome, on déplace, on touche un médaillon ou un secteur pour ouvrir sa fiche, on coche les sous-projets terminés et on vise un objet final. Arbre de compétences, proche du Holy Graph d'une école de programmation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan : la page est le graphe, une planche technique neutre où la couleur est réservée aux dix thématiques.
+   Un projet = un médaillon ; son pourtour porte un secteur par thématique, toujours à la même place, pâle puis plein une fois fait.
+   Lecture de gauche à droite sur des arcs de niveau. Le détail s'ouvre dans un tiroir, la clé de lecture tient dans le pied. */
+:root{--page:#f3f2ef;--surface:#ffffff;--ink:#191919;--ink-2:#666666;--line:#dedcd6;--line-2:#bdbab2;
+  --sys:#3d3d3d;--mec:#257de0;--fab:#f47230;--ele:#00b894;--act:#f2a600;--per:#ee7fac;--cmd:#008a17;--log:#6a4ce2;--ia:#ec4647;--usa:#8c8c8c;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif;--body:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--page:#101010;--surface:#191919;--ink:#efefef;--ink-2:#9c9c9c;--line:#333333;--line-2:#4d4d4d;
+  --sys:#d6d6d6;--mec:#338ced;--fab:#e76624;--ele:#00a888;--act:#d28e05;--per:#e24d8b;--cmd:#0aac23;--log:#9887ef;--ia:#eb6263;--usa:#7d7d7d}}
+:root[data-theme="dark"]{color-scheme:dark;--page:#101010;--surface:#191919;--ink:#efefef;--ink-2:#9c9c9c;--line:#333333;--line-2:#4d4d4d;
+  --sys:#d6d6d6;--mec:#338ced;--fab:#e76624;--ele:#00a888;--act:#d28e05;--per:#e24d8b;--cmd:#0aac23;--log:#9887ef;--ia:#eb6263;--usa:#7d7d7d}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--surface);color:var(--ink);font:400 16px/1.5 var(--body);-webkit-text-size-adjust:100%;overflow:hidden}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+claude-header{display:flex;align-items:center;gap:14px;height:36px;padding:0 12px;flex:none;border-bottom:1px solid var(--line);font-size:14px;
+  --claude-color:var(--ink);--claude-background:transparent;--claude-height:28px;--claude-font-family:var(--body)}
+claude-header h1{font-size:19px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+#compte{color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+claude-header .pousse{flex:1}
+claude-header .outil{height:28px;border:0;background:transparent;border-radius:4px;padding:0 10px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+claude-header .outil:hover{background:var(--page)}
+#sync{font-weight:600;white-space:nowrap}
+#sync[hidden]{display:none}
+@media (max-width:640px){#compte{display:none}}
+</style>
+<claude-header>
+  <h1>Parcours robotique</h1>
+  <span id="compte" aria-live="polite"></span>
+  <span id="sync" role="status" hidden></span>
+  <span class="pousse"></span>
+  <button type="button" class="outil" id="b-prog">Progression et objectif</button>
+</claude-header>
+
+<style>
+.scene{position:relative;flex:1;min-height:0;overflow:hidden}
+#g{position:absolute;left:0;top:0;width:100%;height:100%;font-family:var(--display);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#g.glisse{cursor:grabbing}
+@media (min-width:900px){.scene.ouverte #g{width:calc(100% - 452px)}}
+@media (max-width:899px){.scene.ouverte #g{height:42%}}
+#g .arc{fill:none;stroke:var(--line);stroke-width:1.2}
+#g .regle{stroke:var(--line-2);stroke-width:1.2}
+#g .niv{font-size:13px;font-weight:600;letter-spacing:.14em;fill:var(--ink-2)}
+#g .lien{fill:none;stroke:var(--line-2);stroke-width:1.6}
+#g .lien.acquis{stroke:var(--ink)}
+#g .lien.conseil{stroke-dasharray:1 6;stroke-linecap:round;stroke-width:2}
+#g .lien.route{stroke:var(--ink);stroke-width:2.8}
+#g .lien.hors{opacity:.3}
+#g .piste{fill:none;stroke:var(--line);opacity:.55}
+#g .seg{cursor:pointer;fill-opacity:.4}
+#g .seg.fait{fill-opacity:1}
+#g .seg:hover{fill-opacity:.68}
+#g .seg.fait:hover{fill-opacity:.82}
+#g .seg.estompe{fill-opacity:.05}
+#g .seg.sel{stroke:var(--ink);stroke-width:1.6}
+#g .coeur{cursor:pointer;outline:none}
+#g .moyeu{fill:var(--surface);stroke:var(--line-2);stroke-width:1.4}
+#g .final .moyeu{fill:var(--page)}
+#g .ouvert .moyeu{stroke:var(--ink);stroke-width:1.8}
+#g .fait .moyeu{fill:var(--ink);stroke:var(--ink)}
+#g .coeur:hover .moyeu,#g .coeur:focus-visible .moyeu{stroke:var(--ink);stroke-width:2.8}
+#g .nom{font-weight:600;fill:var(--ink);text-anchor:middle}
+#g .verrou .nom{fill:var(--ink-2)}
+#g .fait .nom{fill:var(--surface)}
+#g .halo{fill:none;stroke:var(--ink);stroke-width:1.6;display:none}
+#g .sel .halo{display:block}
+#g .vise .halo{display:block;stroke-width:3.2}
+#g .proj.hors{opacity:.26}
+.outils{position:absolute;left:12px;top:12px;display:flex;gap:6px}
+.outils button{height:32px;min-width:32px;border:1px solid var(--line-2);background:var(--surface);border-radius:4px;cursor:pointer;font-weight:600;padding:0 9px;font-size:15px}
+.outils button:hover{border-color:var(--ink)}
+.bulle{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:var(--surface);font-size:13px;line-height:1.35;padding:5px 9px;border-radius:4px;max-width:280px;z-index:3}
+.bulle[hidden]{display:none}
+</style>
+<main class="scene" id="scene">
+  <svg id="g" viewBox="-74 -424 1408 846" role="group" aria-label="Graphe du parcours : dix-huit projets et neuf objets finaux, de gauche à droite ; le pourtour de chaque médaillon porte un secteur par thématique"></svg>
+  <div class="outils">
+    <button type="button" id="z-plus" aria-label="Zoomer">+</button>
+    <button type="button" id="z-moins" aria-label="Dézoomer">−</button>
+    <button type="button" id="z-tout">Tout voir</button>
+  </div>
+  <div class="bulle" id="bulle" hidden></div>
+
+<style>
+.tiroir{position:absolute;right:12px;top:12px;bottom:12px;width:428px;max-width:calc(100% - 24px);background:var(--surface);border:1px solid var(--line-2);border-radius:6px;
+  box-shadow:0 8px 28px rgba(0,0,0,.14);overflow:auto;box-sizing:border-box;padding:20px 22px 24px;z-index:2}
+@media (max-width:899px){.tiroir{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-width:none;height:56%}}
+.tiroir[hidden]{display:none}
+.fermer{position:sticky;top:0;float:right;width:32px;height:32px;margin:-6px -8px 0 8px;border:1px solid var(--line-2);background:var(--surface);border-radius:4px;cursor:pointer;font-size:18px;line-height:1}
+.fermer:hover{border-color:var(--ink)}
+.fiche .sur{font:600 13px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.fiche .sur i,.jauges .nom i,.fiche h3 i{width:11px;height:11px;border-radius:50%;flex:none;display:inline-block}
+.fiche h2{font-size:32px;line-height:1.05;font-weight:700;margin-bottom:10px}
+.fiche p{margin:0 0 12px;max-width:65ch}
+.fiche h3{font-size:15px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:20px 0 8px}
+.fiche h4{font:600 15px var(--body);margin:14px 0 2px}
+.fiche ul{list-style:none;margin:0;padding:0}
+.fiche .note{font-size:14px;color:var(--ink-2)}
+.etat{display:inline-flex;align-items:center;font-size:14px;font-weight:600;border:1px solid var(--line-2);border-radius:4px;padding:3px 9px;margin:0 8px 12px 0}
+.etat.fait{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.etat.verrou{color:var(--ink-2);border-style:dashed}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--surface);border-radius:4px;padding:8px 14px;font-weight:600;cursor:pointer}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn:hover{opacity:.86}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0 0 4px;font-size:15px}
+.meta dt{color:var(--ink-2)}.meta dd{margin:0}
+.lien-t{border:0;background:none;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-weight:500;text-align:left}
+.essais li{padding:5px 0 5px 18px;position:relative;border-top:1px solid var(--line)}
+.essais li::before{content:"";position:absolute;left:2px;top:14px;width:7px;height:7px;border:1.5px solid var(--ink);transform:rotate(45deg)}
+.sous li{display:grid;grid-template-columns:22px 40px 1fr;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}
+.coche{width:20px;height:20px;border-radius:50%;border:2.5px solid;background:transparent;cursor:pointer;padding:0}
+.code{font:600 13px var(--display);letter-spacing:.05em;color:var(--ink-2);margin-right:7px;font-variant-numeric:tabular-nums}
+.notions li{border-top:1px solid var(--line);padding:6px 0;font-size:15px}
+.notions small{display:block;color:var(--ink-2);font-size:13px}
+.notions .nd{font-size:14.5px;line-height:1.5;margin:3px 0 4px;max-width:none}
+.lien-code{border:0;background:none;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.fiche .sur button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.ou{display:flex;flex-wrap:wrap;gap:4px 5px;margin-top:3px}
+.ou button{border:1px solid var(--line-2);background:transparent;border-radius:3px;padding:0 6px;font-size:12.5px;cursor:pointer;line-height:1.5}
+.ou button.fait{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.ou button:hover{border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line-2);background:transparent;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:500;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.jauges li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;border-top:1px solid var(--line);padding:7px 0;font-size:15px}
+.jauges .val{text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums;font-size:14px}
+.jauges .piste{grid-column:1 / -1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.jauges .piste i{display:block;height:100%;border-radius:3px}
+.jauges .nom{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:0;cursor:pointer;text-align:left;font-weight:500}
+.jauges .nom:hover{text-decoration:underline}
+</style>
+<style>
+/* Fiche de thématique : une page de lecture. Présentation, sommaire des concepts, puis chaque concept et ses notions. */
+.tiroir.large{width:min(672px,calc(100% - 24px));padding:28px 32px 36px}
+/* Fiches rédigées d'un projet ou d'un sous-projet : même page de lecture que les thématiques */
+.lecture .filet{display:block;width:56px;height:5px;border-radius:3px;background:var(--t);margin:2px 0 16px}
+.lecture h2{font-size:40px;line-height:1.02;margin-bottom:8px}
+.lecture .chapo{font-size:17px;line-height:1.45;color:var(--ink-2);margin:0 0 14px;max-width:54ch}
+.lecture .meta{margin:6px 0 0;padding:12px 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+.lecture h3{font-size:25px;line-height:1.1;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);margin:30px 0 10px}
+.lecture .corps p{font-size:16.5px;line-height:1.62;max-width:56ch;margin:0 0 12px}
+.lecture .corps ul,.lecture .corps ol{font-size:16px;line-height:1.56;max-width:58ch;margin:0 0 12px;padding-left:20px}
+.lecture .corps li{margin:0 0 7px}
+.lecture .corps h4{font:600 13px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:20px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+.lecture .corps li .renvoi{font-weight:400;color:var(--ink-2);white-space:nowrap}
+.lecture .corps ul:not(.cases){list-style:disc}
+.lecture .corps ul:not(.cases) li::marker{color:var(--ink-2)}
+.lecture .corps ol.etapes{list-style:none;padding:0;counter-reset:etape}
+.lecture .corps ol.etapes li{counter-increment:etape;display:grid;grid-template-columns:30px 1fr;gap:0 10px;padding:11px 0;margin:0;border-top:1px solid var(--line)}
+.lecture .corps ol.etapes li::before{content:counter(etape);font:700 25px/1.05 var(--display);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.lecture .corps ul.cases{list-style:none;padding:0}
+.lecture .corps ul.cases li{position:relative;padding-left:28px}
+.lecture .corps ul.cases li::before{content:"";position:absolute;left:2px;top:5px;width:13px;height:13px;border:1.5px solid var(--ink);border-radius:2px}
+.lecture .note{border-left:3px solid var(--ink-2);background:var(--page);padding:13px 16px;margin:2px 0 14px;border-radius:0 4px 4px 0;max-width:60ch}
+.lecture .corps .note p{font-size:15.5px;line-height:1.56;margin:0 0 9px;max-width:none}
+.lecture .corps .note p:last-child{margin:0}
+.lecture .note{color:var(--ink);font-size:inherit}
+.lecture .corps a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+.lecture .corps .code{margin:0 0 0 4px}
+.lecture .note-v{font-size:14px;color:var(--ink-2)}
+.renvoi{border:0;background:none;padding:0;cursor:pointer;font:inherit;font-weight:500;color:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.renvoi:hover{text-decoration-thickness:2px}
+@media (max-width:560px){.lecture h2{font-size:32px}.lecture h3{font-size:22px}}
+@media (min-width:900px){.scene.ouverte.large #g{width:max(200px,calc(100% - 696px))}}
+.theme .filet{display:block;width:56px;height:5px;border-radius:3px;background:var(--t);margin:2px 0 16px}
+.theme h2{font-size:42px;margin-bottom:6px}
+.theme .chapo{font-size:17px;line-height:1.45;color:var(--ink-2);margin:0 0 20px;max-width:50ch}
+.theme .intro p{font-size:16.5px;line-height:1.62;max-width:52ch;margin:0 0 12px}
+.theme .som{margin:24px 0 0;padding:16px 0 10px;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+.theme .som h3{margin:0 0 6px}
+.theme .som ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 24px}
+.theme .som button{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:center;width:100%;border:0;background:none;padding:5px 0;cursor:pointer;text-align:left;font-weight:500}
+.theme .som button:hover .t{text-decoration:underline;text-underline-offset:3px}
+.theme .som .n{color:var(--ink-2);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pastille{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:2px solid var(--t);box-sizing:border-box;font:700 14px var(--display);flex:none}
+.concept{margin-top:34px;scroll-margin-top:16px}
+.concept>header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.concept>header .pastille{width:34px;height:34px;font-size:19px}
+.concept h3{font-size:27px;line-height:1.1;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ink);margin:0}
+.concept .c-desc{font-size:16.5px;line-height:1.6;max-width:52ch;margin:0 0 14px}
+.notion{display:grid;grid-template-columns:56px 1fr;gap:0 12px;padding:13px 0 12px;border-top:1px solid var(--line);scroll-margin-top:16px}
+.notion>.code{margin:3px 0 0}
+.notion h4{font:600 16.5px/1.35 var(--body);margin:0 0 4px}
+.notion p{font-size:15.5px;line-height:1.56;margin:0 0 9px;max-width:54ch}
+.notion .ou{align-items:center;margin-top:0}
+.notion .ou .lab{font:600 12px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin-right:4px}
+.notion.cible{background:var(--page);box-shadow:-12px 0 0 var(--page),12px 0 0 var(--page)}
+@media (max-width:560px){.tiroir.large{padding:20px 18px 26px}.theme h2{font-size:34px}.notion{grid-template-columns:1fr}.notion>.code{margin:0 0 2px}}
+</style>
+  <aside class="tiroir" id="tiroir" aria-label="Fiche" hidden>
+    <button type="button" class="fermer" id="fermer" aria-label="Fermer la fiche">×</button>
+    <div class="fiche" id="fiche" aria-live="polite"></div>
+  </aside>
+</main>
+
+<style>
+.pied{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:6px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2);white-space:nowrap}
+@media (max-width:899px){.pied{flex-wrap:nowrap;overflow-x:auto}.pied .cle{display:none}}
+.pied .th{display:inline-flex;align-items:center;gap:6px;height:26px;border:1px solid transparent;background:transparent;border-radius:4px;padding:0 7px 0 4px;font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer}
+.pied .th:hover{border-color:var(--line-2)}
+.pied .th[aria-pressed="true"]{border-color:var(--ink);background:var(--page)}
+.pied .th svg{width:18px;height:18px;flex:none}
+.pied .groupe{display:flex;align-items:center;gap:2px}
+.pied .cle{display:flex;align-items:center;gap:14px;margin-left:auto}
+.pied .cle span{display:inline-flex;align-items:center;gap:6px}
+.pied .cle i{display:inline-block;width:14px;height:9px;border-radius:2px;background:var(--mec)}
+.pied .cle i.pale{opacity:.4}
+.pied .cle i.trait{width:22px;height:0;background:none;border-top:2px dotted var(--ink-2);border-radius:0}
+.pied .cle i.rond{width:8px;height:8px;border-radius:50%;background:var(--page);border:4px solid var(--line-2)}
+</style>
+<footer class="pied">
+  <div class="groupe" id="legende" role="group" aria-label="Thématiques : un secteur par thématique, toujours à la même place sur le médaillon"></div>
+  <div class="cle">
+    <span><i></i>fait</span><span><i class="pale"></i>à faire</span><span><i class="trait"></i>conseillé avant</span><span><i class="rond"></i>objet final</span>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

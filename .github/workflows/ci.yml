@@ -1,34 +1,36 @@
-# The safety net: every push runs the three checks of CLAUDE.md, and no other.
-# The three cargo lines must stay identical to the "Checks" block of CLAUDE.md.
+# Le filet de sécurité : chaque envoi lance les deux contrôles de CLAUDE.md, et rien d'autre.
+# Les deux commandes restent identiques à celles du bloc « Contrôles » de CLAUDE.md.
 name: CI
 
 on: push
 
-# The job only reads the repository.
+# Le job ne fait que lire le dépôt.
 permissions:
   contents: read
 
 jobs:
-  # The job name is an interface: the protection of main requires a check named
-  # `rust`, reported by GitHub Actions. Rename the job and the protection together,
-  # or no pull request can be merged.
+  # Le nom du job est une interface : la protection de main exige un contrôle nommé
+  # `rust`, rapporté par GitHub Actions. Ce nom date de l'ancien socle Rust. Il se
+  # renomme ici et dans la protection en même temps, sinon plus aucune pull request
+  # ne peut être fusionnée.
   rust:
-    # A fixed image: a runner upgrade must be a change in this file, not a surprise.
+    # Une image fixe : un changement d'image est une modification de ce fichier, pas une surprise.
     runs-on: ubuntu-24.04
-    # A stuck job stops here instead of running for the default six hours.
+    # Un job bloqué s'arrête ici au lieu de tourner six heures.
     timeout-minutes: 10
     steps:
-      # Pinned by commit: a tag can be moved to other code, a commit cannot.
+      # Épinglées par commit : une étiquette peut être déplacée vers un autre code, un commit non.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # Without argument, rustup installs the toolchain named in rust-toolchain.toml.
-      # The version is printed so that it can be compared with the workstation's.
+      # Pas de cache : le dépôt n'a pas de fichier de verrouillage à lui associer.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      # Les versions sont affichées pour être comparées à celles du poste de travail.
       - run: |
-          rustup toolchain install
-          rustc --version
-      - run: cargo fmt --all --check
-      # `!cancelled()`: run even when an earlier step failed, so that one push
-      # reports every failing check.
+          uv --version
+          node --version
+      - run: uv run app/build.py parcours/parcours.txt site site
+      # `!cancelled()` : lancé même si l'étape précédente a échoué, pour qu'un envoi
+      # rapporte tous les contrôles en échec.
       - if: ${{ !cancelled() }}
-        run: cargo clippy --workspace --all-targets -- -D warnings
-      - if: ${{ !cancelled() }}
-        run: cargo test --workspace
+        run: node --check app/app.js

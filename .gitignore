@@ -1,5 +1,5 @@
 # Build outputs
-target/
+site/
 .venv/
 __pycache__/
 
